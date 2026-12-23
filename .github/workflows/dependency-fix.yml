@@ -71,3 +71,34 @@ jobs:
               ajv, source-map-js, browserslist, rollup, tinypool) resolved fresh
           commit-message: "chore(deps): regenerate lockfile with security fixes"
           delete-branch: true
+
+  verify:
+    needs: fix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: deps/lockfile-refresh
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install (scripts run here, in the sandbox only)
+        run: pnpm install --frozen-lockfile
+
+      - name: Install browsers for vitest browser mode
+        run: pnpm exec playwright install --with-deps chromium firefox
+
+      - name: Build
+        run: pnpm build
+
+      - name: Lint
+        run: pnpm lint || true
+
+      - name: Test
+        run: pnpm vitest run
