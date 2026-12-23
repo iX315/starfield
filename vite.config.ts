@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import dts from 'vite-plugin-dts'
+import { dts } from 'vite-plugin-dts'
 import { defineConfig } from 'vite'
 
 export default defineConfig({

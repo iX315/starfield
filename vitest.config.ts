@@ -13,7 +13,7 @@ export default defineConfig({
   test: {
     browser: {
       enabled: true,
-      provider: 'playwright',
+      provider: 'playwright' as const,
       headless: true,
       instances: [{
         browser: 'chromium'
