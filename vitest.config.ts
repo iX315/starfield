@@ -40,8 +40,7 @@ export default defineConfig({
             configDir: path.join(dirname, '.storybook')
           })],
         test: {
-          name: 'storybook',
-          setupFiles: ['.storybook/vitest.setup.ts']
+          name: 'storybook'
         }
       }
     ]
