@@ -2,8 +2,9 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { fileURLToPath } from 'node:url'
-// @ts-expect-error next line is actually correct - from the docs
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
+// vitest 4 takes a provider object, not a string
+import { playwright } from '@vitest/browser-playwright'
 
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url))
 
@@ -13,7 +14,7 @@ export default defineConfig({
   test: {
     browser: {
       enabled: true,
-      provider: 'playwright' as const,
+      provider: playwright(),
       headless: true,
       instances: [{
         browser: 'chromium'
