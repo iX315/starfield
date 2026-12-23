@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     react(),
     dts({
-      outDir: 'types',
+      outDirs: 'types',
       tsconfigPath: 'tsconfig.lib.json'
     })
   ],
