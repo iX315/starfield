@@ -103,30 +103,6 @@ jobs:
       - name: Test
         run: pnpm vitest run
 
-  # Control run: same node project against master (old lockfile, old deps) to
-  # tell whether the happy-dom canvas failure is a regression or was already
-  # failing. Node project needs no browser, so no browser install here.
-  baseline:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: master
-
-      - uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-
-      - name: Install old lockfile
-        run: pnpm install --frozen-lockfile
-
-      - name: Test node project (old deps)
-        run: pnpm vitest run --project node
-
       - uses: pnpm/action-setup@v4
         with:
           run_install: false
