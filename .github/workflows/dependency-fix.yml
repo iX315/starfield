@@ -40,10 +40,15 @@ jobs:
           node-version: 22
 
       - name: Regenerate lockfile (no scripts executed)
-        run: pnpm install --lockfile-only
+        # Drop the old lockfile first: `--lockfile-only` reuses existing entries
+        # where the range still matches, which pins stale transitive versions
+        # (brace-expansion, minimatch, js-yaml, ...) that a fresh resolve clears.
+        run: |
+          rm -f pnpm-lock.yaml
+          pnpm install --lockfile-only
 
       - name: Report remaining advisories
-        run: pnpm audit --prod || true
+        run: pnpm audit || true
 
       - name: Open pull request
         uses: peter-evans/create-pull-request@v7
