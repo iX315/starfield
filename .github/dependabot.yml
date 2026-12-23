@@ -1,0 +1,33 @@
+# Dependabot configuration for starfield.
+
+# Two jobs:
+#  - version updates: keep ranges current (weekly, grouped into one PR)
+#  - security updates: dependabot re-resolves the lockfile against GitHub's
+#    advisory DB and opens a PR per fix. This is the piece that clears
+#    dependabot alerts for transitive deps (brace-expansion, ajv, minimatch,
+#    glob, picomatch, js-yaml, ws, esbuild, ...) without anyone installing
+#    or running anything locally.
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      all-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/.github/workflows"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns:
+          - "*"
