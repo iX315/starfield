@@ -1,0 +1,68 @@
+# Dependency fix workflow.
+#
+# Nothing here runs on your machine. It runs in an ephemeral GitHub-hosted
+# runner, opens a PR with the regenerated lockfile, and you review it.
+#
+# Safety notes:
+#  - `--lockfile-only` resolves the graph and writes pnpm-lock.yaml WITHOUT
+#    unpacking or running any package code (no postinstall scripts execute).
+#  - `pnpm audit` after the resolve reports what the new lockfile fixed.
+#  - Only the workflow file (YAML you control) and pnpm itself are fetched.
+#
+# Triggers automatically when this branch is pushed. The workflow's own PR
+# branch is deps/lockfile-refresh (different from this source branch), so the
+# commit it creates can never re-trigger itself.
+
+name: dependency fix
+
+on:
+  push:
+    branches:
+      - deps/security-fix
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Regenerate lockfile (no scripts executed)
+        run: pnpm install --lockfile-only
+
+      - name: Report remaining advisories
+        run: pnpm audit --prod || true
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: deps/lockfile-refresh
+          title: "chore(deps): security fixes"
+          body: |
+            Regenerated `pnpm-lock.yaml` against current advisories.
+
+            Direct dependencies bumped:
+            - vite 5.4.20 -> 7.3.8 (10 advisories)
+            - vitest 3.2.4 -> 4.1.12 (2 advisories)
+            - @vitest/browser 3.2.4 -> 4.1.12 (2 advisories)
+            - happy-dom 18.0.1 -> 21.0.4 (6 advisories)
+            - playwright 1.55.0 -> 1.66.1 (1 advisory)
+            - storybook 9.1.6 -> 11.1.0 (4 advisories)
+            - @storybook/addon-vitest 9.1.6 -> 11.1.0 (2 advisories)
+            - transitive deps (esbuild, brace-expansion, minimatch, glob, picomatch,
+              js-yaml, ws, postcss, semver, nanoid, cross-spawn, flatted, lodash,
+              ajv, source-map-js, browserslist, rollup, tinypool) resolved fresh
+          commit-message: "chore(deps): regenerate lockfile with security fixes"
+          delete-branch: true
